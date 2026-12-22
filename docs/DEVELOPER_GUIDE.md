@@ -189,33 +189,49 @@ uvx ruff check .                          # run a tool in an isolated, cached en
 
 ```
 scurve-profiler/
-├── pyproject.toml
+├── pyproject.toml            # uv project, deps, optional extras [plot], tool config
 ├── uv.lock
 ├── .python-version
 ├── README.md
 ├── CHANGELOG.md
 ├── .gitignore
+├── .pre-commit-config.yaml   # ruff + mypy
 ├── docs/
 │   ├── PROJECT_CHARTER.md
-│   ├── DEVELOPER_GUIDE.md        <- this file
-│   ├── theory/
+│   ├── theory/               # math derivations (7-segment, inverse solve, RMS)
 │   ├── user_guide/
-│   └── decisions/
-├── src/scurve_profiler/
-│   ├── __init__.py
-│   ├── py.typed
-│   ├── units.py
-│   ├── exceptions.py
-│   ├── core/          (profile, kinematics, forward, inverse)
-│   ├── strategies/    (ratio, limits, min_current)
-│   ├── dynamics/      (load, motor, current, duty_cycle)
-│   └── plotting.py
+│   └── decisions/            # short design-decision records
+├── src/
+│   └── scurve_profiler/
+│       ├── __init__.py       # public API re-exports
+│       ├── py.typed
+│       ├── units.py          # mm↔m helpers, constants (g)
+│       ├── core/
+│       │   ├── profile.py    # SCurveProfile dataclass: segment times, evaluate(t)
+│       │   ├── kinematics.py # s_acc(v), case detection, segment math
+│       │   ├── forward.py    # Mode 1: limits → time
+│       │   └── inverse.py    # Mode 2: time → v, a, j (dispatches strategies)
+│       ├── strategies/
+│       │   ├── base.py
+│       │   ├── ratio.py
+│       │   ├── limits.py
+│       │   └── min_current.py
+│       ├── dynamics/
+│       │   ├── load.py       # mass, friction, incline, external force
+│       │   ├── motor.py      # Kf, Ic, Ip (catalog comes in Phase 2)
+│       │   ├── current.py    # F(t), I(t), I_peak, I_rms
+│       │   └── duty_cycle.py # move + settle + dwell, thermal check
+│       ├── plotting.py       # optional, needs the [plot] extra
+│       └── exceptions.py     # InfeasibleProfileError, etc.
 ├── tests/
-│   ├── unit/
-│   ├── validation/
-│   └── data/
+│   ├── unit/                 # one test file per module
+│   ├── validation/           # Ruckig cross-check, measured-data comparison
+│   └── data/                 # reference CSVs from the test rig
 ├── examples/
-└── scripts/
+│   ├── 01_forward_time.ipynb
+│   ├── 02_inverse_motor_sizing.ipynb
+│   └── 03_pdm_profile_generation.ipynb
+└── scripts/                  # one-off analysis scripts (not part of the package)
 ```
 
 **Why a `src/` layout?** Tests run against the *installed* package rather than the raw

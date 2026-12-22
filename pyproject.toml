@@ -1,7 +1,7 @@
 [project]
 name = "scurve-profiler"
 version = "0.1.0"
-description = "Add your description here"
+description = "Jerk-limited S-curve motion profile time and linear motor current calculator."
 readme = "README.md"
 authors = [
     { name = "malithjkd", email = "malithjayawardhana@gmail.com" }
