@@ -29,3 +29,7 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
 ]
+notebooks = [
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.7.0",
+]

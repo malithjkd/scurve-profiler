@@ -1,0 +1,53 @@
+# ---------------------------------------------------------------
+# scurve-profiler .gitignore
+# Commit: pyproject.toml, uv.lock, .python-version
+# ---------------------------------------------------------------
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Build / packaging outputs
+dist/
+build/
+*.egg-info/
+*.egg
+wheels/
+
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Test, coverage and tool caches
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Generated plots / outputs (keep reference data in tests/data/)
+output/
+*.log
+
+# Secrets / local config
+.env
+.env.*
+*.pypirc
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
