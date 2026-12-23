@@ -89,20 +89,26 @@ convert from mm, ms and g.
 ```python
 from scurve_profiler import MotionLimits, solve_forward
 
-limits = MotionLimits(v_max=1.0, a_max=10.0, j_max=1000.0)   # m/s, m/s², m/s³
-profile = solve_forward(distance=0.1, limits=limits)          # 100 mm move
+limits = MotionLimits(v_max=1.0, a_max=10.0, j_max=1000.0)  # m/s, m/s², m/s³
+profile = solve_forward(distance=0.1, limits=limits)  # 100 mm move
 
-print(profile.move_time)       # 0.21025 s
-print(profile.peak_velocity)   # 0.9512 m/s  (v_max not reached)
-traj = profile.sample(dt=1e-4) # arrays: traj.t, traj.p, traj.v, traj.a, traj.j
+print(profile.move_time)  # 0.21025 s
+print(profile.peak_velocity)  # 0.9512 m/s  (v_max not reached)
+traj = profile.sample(dt=1e-4)  # arrays: traj.t, traj.p, traj.v, traj.a, traj.j
 ```
 
 ### 2. Inverse: distance + time → parameters and current
 
 ```python
 from scurve_profiler import (
-    MoveSpec, LimitStrategy, MotionLimits, solve_inverse,
-    Load, Motor, DutyCycle, evaluate_duty_cycle,
+    MoveSpec,
+    LimitStrategy,
+    MotionLimits,
+    solve_inverse,
+    Load,
+    Motor,
+    DutyCycle,
+    evaluate_duty_cycle,
 )
 from scurve_profiler.units import mm, ms
 
@@ -110,11 +116,15 @@ spec = MoveSpec(distance=mm(50), total_time=ms(150), settle_time=ms(20))
 profile = solve_inverse(spec, LimitStrategy(MotionLimits(v_max=2.0, a_max=30.0, j_max=3000.0)))
 
 load = Load(moving_mass=3.5, coulomb_friction=5.0)
-motor = Motor(name="PBA-LM-example", force_constant=40.0,
-              continuous_current=4.0, peak_current=12.0)
+motor = Motor(name="PBA-LM-example", force_constant=40.0, continuous_current=4.0, peak_current=12.0)
 
-report = evaluate_duty_cycle(DutyCycle(profile, settle_time=ms(20), dwell_time=ms(100)),
-                             load, motor, sf_peak=1.2, sf_cont=1.2)
+report = evaluate_duty_cycle(
+    DutyCycle(profile, settle_time=ms(20), dwell_time=ms(100)),
+    load,
+    motor,
+    sf_peak=1.2,
+    sf_cont=1.2,
+)
 print(report.peak_current, report.rms_current, report.peak_ok, report.rms_ok)
 ```
 
