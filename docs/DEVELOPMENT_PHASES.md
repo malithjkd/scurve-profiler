@@ -122,11 +122,14 @@ case"). Keep one logical change per commit.
 6. Remove the `hello()` placeholder from `__init__.py` and set `__version__`:
    ```python
    from importlib.metadata import version
+
    __version__ = version("scurve-profiler")
    ```
 7. Add a smoke test, `tests/unit/test_import.py`:
    ```python
    import scurve_profiler
+
+
    def test_version() -> None:
        assert scurve_profiler.__version__ == "0.1.0"
    ```
@@ -147,11 +150,14 @@ almost empty package.
 class SCurveError(Exception):
     """Base class for all scurve_profiler errors."""
 
+
 class InvalidParameterError(SCurveError, ValueError):
     """An input is out of range (e.g. negative distance, zero jerk)."""
 
+
 class InfeasibleProfileError(SCurveError):
     """The requested motion cannot be achieved within the given limits/time."""
+
     def __init__(self, message: str, *, min_time: float | None = None) -> None: ...
 ```
 
@@ -190,12 +196,12 @@ phase   : |---- accel ----| cruise |---- decel ----|
 ```python
 @dataclass(frozen=True, slots=True)
 class SCurveProfile:
-    durations: tuple[float, ...]   # 7 segment durations [s], each >= 0
-    jerks: tuple[float, ...]       # 7 signed jerk values [m/s^3]
-    distance: float                # target distance [m]
+    durations: tuple[float, ...]  # 7 segment durations [s], each >= 0
+    jerks: tuple[float, ...]  # 7 signed jerk values [m/s^3]
+    distance: float  # target distance [m]
 
     @property
-    def move_time(self) -> float: ...        # sum(durations)
+    def move_time(self) -> float: ...  # sum(durations)
     @property
     def boundaries(self) -> np.ndarray: ...  # (8,) cumulative times
     def states_at_boundaries(self) -> np.ndarray: ...  # (8, 3): p, v, a at each boundary
@@ -208,9 +214,14 @@ class SCurveProfile:
     @property
     def peak_deceleration(self) -> float: ...
 
+
 @dataclass(frozen=True, slots=True)
 class Trajectory:
-    t: np.ndarray; p: np.ndarray; v: np.ndarray; a: np.ndarray; j: np.ndarray
+    t: np.ndarray
+    p: np.ndarray
+    v: np.ndarray
+    a: np.ndarray
+    j: np.ndarray
 ```
 
 ### Maths: exact integration inside one segment
@@ -254,14 +265,15 @@ These are pure functions for one ramp, from rest up to velocity `v`, using the l
 ```python
 @dataclass(frozen=True, slots=True)
 class RampPhase:
-    t_jerk: float        # duration of each jerk segment (segments 1 & 3)
-    t_const: float       # duration of the constant-acceleration segment (segment 2)
-    duration: float      # 2*t_jerk + t_const
-    distance: float      # distance covered during the ramp
-    peak_accel: float    # acceleration actually reached
+    t_jerk: float  # duration of each jerk segment (segments 1 & 3)
+    t_const: float  # duration of the constant-acceleration segment (segment 2)
+    duration: float  # 2*t_jerk + t_const
+    distance: float  # distance covered during the ramp
+    peak_accel: float  # acceleration actually reached
+
 
 def ramp(v: float, a_max: float, j: float) -> RampPhase: ...
-def ramp_distance(v: float, a_max: float, j: float) -> float: ...   # fast path for root finding
+def ramp_distance(v: float, a_max: float, j: float) -> float: ...  # fast path for root finding
 ```
 
 ### Maths
@@ -298,12 +310,13 @@ class MotionLimits:
     v_max: float
     a_max: float
     j_max: float
-    d_max: float | None = None   # defaults to a_max
-    j_dec: float | None = None   # defaults to j_max
+    d_max: float | None = None  # defaults to a_max
+    j_dec: float | None = None  # defaults to j_max
     # __post_init__: validate positivity; resolve the defaults (use object.__setattr__ in frozen dataclasses)
 
+
 def solve_forward(distance: float, limits: MotionLimits) -> SCurveProfile: ...
-def min_move_time(distance: float, limits: MotionLimits) -> float: ...   # convenience wrapper
+def min_move_time(distance: float, limits: MotionLimits) -> float: ...  # convenience wrapper
 ```
 
 ### Algorithm
@@ -383,14 +396,17 @@ uv add --dev ruckig
 ```python
 @dataclass(frozen=True, slots=True)
 class MoveSpec:
-    distance: float          # [m]
-    total_time: float        # move + settle [s]
-    settle_time: float = 0.0 # [s]
+    distance: float  # [m]
+    total_time: float  # move + settle [s]
+    settle_time: float = 0.0  # [s]
+
     @property
-    def move_time(self) -> float: ...   # total_time - settle_time, must be > 0
+    def move_time(self) -> float: ...  # total_time - settle_time, must be > 0
+
 
 class InverseStrategy(Protocol):
     def solve(self, spec: MoveSpec) -> SCurveProfile: ...
+
 
 def solve_inverse(spec: MoveSpec, strategy: InverseStrategy) -> SCurveProfile: ...
 ```
@@ -462,19 +478,21 @@ the target time by lowering the cruise velocity.
 ```python
 @dataclass(frozen=True, slots=True)
 class Load:
-    moving_mass: float              # [kg] payload + forcer + carriage
-    coulomb_friction: float = 0.0   # [N]
-    viscous_friction: float = 0.0   # [N·s/m]
-    incline_deg: float = 0.0        # 0 = horizontal, 90 = vertical axis
-    external_force: float = 0.0     # [N] constant process force
+    moving_mass: float  # [kg] payload + forcer + carriage
+    coulomb_friction: float = 0.0  # [N]
+    viscous_friction: float = 0.0  # [N·s/m]
+    incline_deg: float = 0.0  # 0 = horizontal, 90 = vertical axis
+    external_force: float = 0.0  # [N] constant process force
+
 
 @dataclass(frozen=True, slots=True)
 class Motor:
     name: str
-    force_constant: float           # Kf [N/A]
-    continuous_current: float       # Ic [A rms]
-    peak_current: float             # Ip [A]
+    force_constant: float  # Kf [N/A]
+    continuous_current: float  # Ic [A rms]
+    peak_current: float  # Ip [A]
     # (Phase 2 adds: continuous/peak force, resistance, Ke, etc.)
+
 
 def force(traj: Trajectory, load: Load) -> np.ndarray: ...
 def current(traj: Trajectory, load: Load, motor: Motor) -> np.ndarray: ...
@@ -509,7 +527,8 @@ class DutyCycle:
     profile: SCurveProfile
     settle_time: float = 0.0
     dwell_time: float = 0.0
-    return_move: bool = False   # True: move out, settle, dwell, move back, settle, dwell
+    return_move: bool = False  # True: move out, settle, dwell, move back, settle, dwell
+
 
 @dataclass(frozen=True, slots=True)
 class CurrentReport:
@@ -518,12 +537,18 @@ class CurrentReport:
     cycle_time: float
     peak_ok: bool
     rms_ok: bool
-    peak_margin: float          # Ip/SF - I_peak
+    peak_margin: float  # Ip/SF - I_peak
     rms_margin: float
 
-def evaluate_duty_cycle(cycle: DutyCycle, load: Load, motor: Motor,
-                        sf_peak: float = 1.0, sf_cont: float = 1.0,
-                        dt: float = 1e-5) -> CurrentReport: ...
+
+def evaluate_duty_cycle(
+    cycle: DutyCycle,
+    load: Load,
+    motor: Motor,
+    sf_peak: float = 1.0,
+    sf_cont: float = 1.0,
+    dt: float = 1e-5,
+) -> CurrentReport: ...
 ```
 
 ### Maths
@@ -587,9 +612,15 @@ Solver    : scipy.optimize.minimize(method="SLSQP"), starting from x0 = (1/3, 1/
 **Files:** `src/scurve_profiler/plotting.py`, `tests/unit/test_plotting.py`
 
 ```python
-def plot_profile(profile: SCurveProfile, *, load: Load | None = None,
-                 motor: Motor | None = None, units: Literal["SI", "mm"] = "mm",
-                 dt: float = 1e-4, ax=None) -> "matplotlib.figure.Figure": ...
+def plot_profile(
+    profile: SCurveProfile,
+    *,
+    load: Load | None = None,
+    motor: Motor | None = None,
+    units: Literal["SI", "mm"] = "mm",
+    dt: float = 1e-4,
+    ax=None,
+) -> "matplotlib.figure.Figure": ...
 ```
 
 - Import matplotlib **lazily inside the function**. If it isn't installed, raise an
@@ -611,10 +642,22 @@ def plot_profile(profile: SCurveProfile, *, load: Load | None = None,
 1. **Public API** in `__init__.py`. Users should only need:
    ```python
    from scurve_profiler import (
-       MotionLimits, MoveSpec, SCurveProfile, solve_forward, min_move_time, solve_inverse,
-       RatioStrategy, LimitStrategy, MinCurrentStrategy,
-       Load, Motor, DutyCycle, evaluate_duty_cycle, plot_profile,
-       InfeasibleProfileError, InvalidParameterError,
+       MotionLimits,
+       MoveSpec,
+       SCurveProfile,
+       solve_forward,
+       min_move_time,
+       solve_inverse,
+       RatioStrategy,
+       LimitStrategy,
+       MinCurrentStrategy,
+       Load,
+       Motor,
+       DutyCycle,
+       evaluate_duty_cycle,
+       plot_profile,
+       InfeasibleProfileError,
+       InvalidParameterError,
    )
    ```
    Define `__all__`.
