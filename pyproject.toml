@@ -33,3 +33,27 @@ notebooks = [
     "ipykernel>=7.4.0",
     "jupyterlab>=4.7.0",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["validation: slow cross-checks against reference tools (Ruckig, measured data)"]
+
+[tool.coverage.run]
+source = ["scurve_profiler"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 90
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "NPY", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
